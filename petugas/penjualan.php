@@ -52,6 +52,7 @@ if (isset($_POST['simpan'])) {
     <meta charset="UTF-8">
     <title>Transaksi Penjualan</title>
     <style>
+/* Global */
 body {
     margin: 0;
     font-family: "Segoe UI", Arial, sans-serif;
@@ -213,6 +214,73 @@ tr:hover {
     font-weight: bold;
     color: #4B70F5;
 }
+
+/* Animasi muncul */
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Elemen animasi umum */
+.animate-field {
+  opacity: 0;
+  animation: fadeInUp 0.5s ease forwards;
+}
+
+/* Delay agar muncul bergantian */
+.animate-delay-1 { animation-delay: 0.1s; }
+.animate-delay-2 { animation-delay: 0.2s; }
+.animate-delay-3 { animation-delay: 0.3s; }
+
+/* Hover & fokus glow effect */
+select:hover, 
+input[type="number"]:hover, 
+select:focus, 
+input[type="number"]:focus {
+  transform: scale(1.03);
+  box-shadow: 0 0 8px rgba(0, 123, 255, 0.3);
+  transition: 0.2s ease;
+}
+
+/* Tambahan efek smooth */
+select, input[type="number"] {
+  transition: all 0.3s ease;
+  border-radius: 6px;
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+}
+
+
+/* Efek bounce kecil */
+@keyframes bounceSelect {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.08); }
+  50%  { transform: scale(0.95); }
+  70%  { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+/* Class trigger animasi bounce */
+.bounce {
+  animation: bounceSelect 0.4s ease;
+}
+
+
+.btn:active {
+  animation: bounceSelect 0.3s ease;
+}
+
+
+#tambahBtn{
+    margin-top: -1px;
+}
+
     </style>
 </head>
 <body>
@@ -222,41 +290,54 @@ tr:hover {
         <a href="<?= $dashboard ?>">Kembali</a>
     </header>
 
-    <div class="container">
-        <div class="card">
+   <div class="container">
+    <div style="display: flex; gap: 30px; align-items: flex-start; flex-wrap: wrap;">
+        
+        <!-- Kolom Kiri: Form Transaksi -->
+        <div class="card" style="flex: 2 1 600px;">
             <h2>Form Transaksi</h2>
-            <form method="POST">
+            <form method="POST" id="formTransaksi">
                 <div>
                     <label>Pilih Pelanggan:</label>
-                    <select name="pelanggan" required>
-                        <?php while($row = $pelanggan->fetch_assoc()): ?>
-                            <option value="<?= $row['PelangganID'] ?>"><?= $row['NamaPelanggan'] ?></option>
-                        <?php endwhile; ?>
-                    </select>
+<select name="pelanggan" required class="animate-field animate-delay-1">
+    <option value="">-- Pilih Pelanggan --</option>
+    <?php while($row = $pelanggan->fetch_assoc()): ?>
+        <option value="<?= $row['PelangganID'] ?>"><?= $row['NamaPelanggan'] ?></option>
+    <?php endwhile; ?>
+</select>
+
                 </div>
 
-                <h3>Pilih Produk</h3>
-                <table>
-                    <tr>
-                        <th>Nama Produk</th>
-                        <th>Harga</th>
-                        <th>Stok</th>
-                        <th>Jumlah Beli</th>
-                        <th>Subtotal</th>
-                    </tr>
-                    <?php while($row = $produk->fetch_assoc()): ?>
-                    <tr>
-                        <td>
-                            <?= $row['NamaProduk'] ?>
-                            <input type="hidden" name="produk[]" value="<?= $row['ProdukID'] ?>">
-                        </td>
-                        <td class="harga" data-harga="<?= $row['Harga'] ?>"><?= number_format($row['Harga'],0,",",".") ?></td>
-                        <td><?= $row['Stok'] ?></td>
-                        <td><input type="number" name="jumlah[]" class="jumlah" min="0" max="<?= $row['Stok'] ?>" value="0"></td>
-                        <td class="subtotal">0</td>
-                    </tr>
-                    <?php endwhile; ?>
-                </table>
+<h3>Pilih Produk</h3>
+
+<div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+    <select id="produkSelect" class="animate-field animate-delay-1">
+        <option value="">-- Pilih Produk --</option>
+        <?php 
+        $produk->data_seek(0);
+        while($row = $produk->fetch_assoc()): 
+        ?>
+            <option 
+                value="<?= $row['ProdukID'] ?>" 
+                data-harga="<?= $row['Harga'] ?>" 
+                data-stok="<?= $row['Stok'] ?>">
+                <?= $row['NamaProduk'] ?> (Stok: <?= $row['Stok'] ?>)
+            </option>
+        <?php endwhile; ?>
+    </select>
+
+    <input type="number" id="jumlahInput" min="1" placeholder="Jumlah" class="animate-field animate-delay-2" style="width: 100px;">
+
+    <button type="button" id="tambahBtn" class="btn animate-field animate-delay-3">
+        <span>Tambah</span>
+    </button>
+</div>
+
+
+<input type="hidden" name="produk[]" value="">
+<input type="hidden" name="jumlah[]" value="">
+
+
 
                 <div class="total-box">
                     Total Harga: Rp <span id="total">0</span>
@@ -265,34 +346,151 @@ tr:hover {
                 <button type="submit" name="simpan" class="btn"><span>Simpan Transaksi</span></button>
             </form>
         </div>
+
+        <!-- Kolom Kanan: Ringkasan Produk Dipilih -->
+        <div class="card" style="flex: 1 1 300px;">
+            <h2>Produk Dipilih</h2>
+            <table id="tabelRingkasan">
+                <thead>
+                    <tr>
+                        <th>Nama Produk</th>
+                        <th>Jumlah</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td colspan="3">Belum ada produk dipilih</td></tr>
+                </tbody>
+            </table>
+        </div>
+
     </div>
+</div>
 
-    <script>
-        const jumlahInputs = document.querySelectorAll(".jumlah");
-        const totalBox = document.getElementById("total");
 
-        function formatRupiah(angka) {
-            return new Intl.NumberFormat("id-ID").format(angka);
-        }
+<script>
+const produkSelect = document.getElementById("produkSelect");
+const jumlahInput = document.getElementById("jumlahInput");
+const tambahBtn = document.getElementById("tambahBtn");
+const ringkasanBody = document.querySelector("#tabelRingkasan tbody");
+const totalBox = document.getElementById("total");
 
-        function hitungTotal() {
-            let total = 0;
-            document.querySelectorAll("tr").forEach(tr => {
-                const harga = tr.querySelector(".harga")?.dataset.harga;
-                const jumlah = tr.querySelector(".jumlah")?.value;
-                const subtotalCell = tr.querySelector(".subtotal");
-                if (harga && jumlah !== null) {
-                    let subtotal = parseInt(harga) * parseInt(jumlah || 0);
-                    total += subtotal;
-                    if (subtotalCell) subtotalCell.textContent = formatRupiah(subtotal);
-                }
-            });
-            totalBox.textContent = formatRupiah(total);
-        }
+let daftarProduk = []; // untuk menyimpan produk yang dipilih
 
-        jumlahInputs.forEach(input => {
-            input.addEventListener("input", hitungTotal);
+function formatRupiah(angka) {
+    return new Intl.NumberFormat("id-ID").format(angka);
+}
+
+function renderTabelRingkasan() {
+    ringkasanBody.innerHTML = "";
+    let total = 0;
+
+    if (daftarProduk.length === 0) {
+        ringkasanBody.innerHTML = `<tr><td colspan="4">Belum ada produk dipilih</td></tr>`;
+    } else {
+        daftarProduk.forEach((item, index) => {
+            total += item.subtotal;
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${item.nama}</td>
+                <td>${item.jumlah}</td>
+                <td>Rp ${formatRupiah(item.subtotal)}</td>
+                <td><button type="button" onclick="hapusProduk(${index})" style="background:red;color:white;border:none;padding:4px 8px;border-radius:6px;cursor:pointer;">X</button></td>
+            `;
+            ringkasanBody.appendChild(tr);
         });
-    </script>
+    }
+
+    // Update total
+    totalBox.textContent = formatRupiah(total);
+
+    // Update input tersembunyi agar bisa dikirim ke PHP
+    document.querySelectorAll("input[name='produk[]']").forEach(el => el.remove());
+    document.querySelectorAll("input[name='jumlah[]']").forEach(el => el.remove());
+
+    const form = document.getElementById("formTransaksi");
+    daftarProduk.forEach(item => {
+        const pInput = document.createElement("input");
+        pInput.type = "hidden";
+        pInput.name = "produk[]";
+        pInput.value = item.id;
+        form.appendChild(pInput);
+
+        const jInput = document.createElement("input");
+        jInput.type = "hidden";
+        jInput.name = "jumlah[]";
+        jInput.value = item.jumlah;
+        form.appendChild(jInput);
+    });
+}
+
+function hapusProduk(index) {
+    daftarProduk.splice(index, 1);
+    renderTabelRingkasan();
+}
+
+tambahBtn.addEventListener("click", () => {
+    const selectedOption = produkSelect.selectedOptions[0];
+    const produkID = selectedOption.value;
+    const nama = selectedOption.textContent.split("(")[0].trim();
+    const harga = parseInt(selectedOption.dataset.harga);
+    const stok = parseInt(selectedOption.dataset.stok);
+    const jumlah = parseInt(jumlahInput.value);
+
+    if (!produkID) {
+        alert("Pilih produk terlebih dahulu!");
+        return;
+    }
+    if (!jumlah || jumlah < 1) {
+        alert("Masukkan jumlah pembelian!");
+        return;
+    }
+    if (jumlah > stok) {
+        alert("Jumlah melebihi stok!");
+        return;
+    }
+
+    // Cek apakah produk sudah ditambahkan
+    const existing = daftarProduk.find(p => p.id === produkID);
+    if (existing) {
+        existing.jumlah += jumlah;
+        existing.subtotal = existing.jumlah * harga;
+    } else {
+        daftarProduk.push({
+            id: produkID,
+            nama,
+            harga,
+            jumlah,
+            subtotal: harga * jumlah
+        });
+    }
+
+    jumlahInput.value = "";
+    produkSelect.value = "";
+    renderTabelRingkasan();
+});
+
+
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const produkSelect = document.getElementById('produkSelect');
+    const jumlahInput = document.getElementById('jumlahInput');
+
+    produkSelect.addEventListener('change', function() {
+        // Tambahkan class bounce
+        jumlahInput.classList.add('bounce');
+
+        // Hapus class setelah animasi selesai (supaya bisa diulang)
+        jumlahInput.addEventListener('animationend', function handler() {
+            jumlahInput.classList.remove('bounce');
+            jumlahInput.removeEventListener('animationend', handler);
+        });
+    });
+});
+</script>
+
+
 </body>
 </html>

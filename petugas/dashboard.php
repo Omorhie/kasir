@@ -9,9 +9,8 @@ if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'petugas') {
 
 $db = Database::getInstance()->getConnection();
 
-// Hitung statistik
-$produk_count = $db->query("SELECT COUNT(*) AS total FROM produk")->fetch_assoc()['total'];
-$pelanggan_count = $db->query("SELECT COUNT(*) AS total FROM pelanggan")->fetch_assoc()['total'];
+$produk_count = $db->query("SELECT COUNT(*) AS total FROM produk WHERE Status = 'Aktif'")->fetch_assoc()['total'];
+$pelanggan_count = $db->query("SELECT COUNT(*) AS total FROM pelanggan WHERE Status= 'Aktif'")->fetch_assoc()['total'];
 $transaksi_count = $db->query("SELECT COUNT(*) AS total FROM penjualan")->fetch_assoc()['total'];
 
 $user = $_SESSION['user'];

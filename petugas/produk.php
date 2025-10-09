@@ -9,22 +9,33 @@ require_once '../config/Database.php';
 $db = Database::getInstance()->getConnection();
 
 // Ambil semua produk
-$produk = $db->query("SELECT * FROM produk ORDER BY ProdukID ASC");
+$produk = $db->query("SELECT * FROM produk WHERE Status='aktif' ORDER BY ProdukID ASC");
 
 // Hapus produk + log aktivitas
+// Hapus produk + log aktivitas (dengan pengecekan transaksi)
 if (isset($_GET['hapus'])) {
     $id = (int)$_GET['hapus'];
+
+    // Cek apakah produk sedang digunakan di detailpenjualan
+    $cek = $db->query("SELECT COUNT(*) AS total FROM detailpenjualan WHERE ProdukID = $id");
+    $row = $cek->fetch_assoc();
+
+    // Jika aman, ambil nama produk
     $produkData = $db->query("SELECT NamaProduk FROM produk WHERE ProdukID=$id")->fetch_assoc();
     $nama = $produkData['NamaProduk'];
 
-    $db->query("DELETE FROM produk WHERE ProdukID=$id");
+    // Hapus dari tabel produk
+    $db->query("UPDATE produk SET Status='nonaktif' WHERE ProdukID=$id");
 
+
+    // Simpan log penghapusan
     $db->query("INSERT INTO log_produk (ProdukID, NamaProduk, Aksi, User) 
                 VALUES ($id, '$nama', 'Hapus', '{$_SESSION['user']['username']}')");
 
-    header("Location: produk.php");
+header("Location: produk.php?success=1");
     exit;
 }
+
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -139,7 +150,7 @@ header a:hover {
     transition: color 0.3s ease;
 }
 .btn:hover span {
-    color: #4B70F5;
+    color: #4B70F5 !important; 
 }
 
 /* =======================
@@ -209,12 +220,85 @@ table tr:hover {
 .btn-danger {
     border-color: #e74c3c;
     background: #e74c3c;
+    color: 
 }
 .btn-danger:hover::before {
     background: white;
 }
 .btn-danger:hover span {
     color: #e74c3c !important;
+}
+
+
+/* =========================
+   Popup Konfirmasi
+========================= */
+.popup-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(4px);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    transition: opacity 0.3s ease;
+}
+.popup-overlay.active {
+    display: flex;
+    opacity: 1;
+}
+.popup-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 25px 30px;
+    width: 360px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    text-align: center;
+    animation: popupFade 0.3s ease;
+}
+.popup-card h3 {
+    margin-top: 0;
+    color: #e74c3c;
+}
+.popup-buttons {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-evenly;
+}
+@keyframes popupFade {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* =========================
+   Toast Notification
+========================= */
+.success-toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: #4caf50;
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    font-weight: bold;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: toastFade 0.5s forwards, toastHide 0.5s 2.5s forwards;
+    z-index: 2000;
+}
+
+@keyframes toastFade {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes toastHide {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(20px); }
 }
 
 
@@ -252,16 +336,69 @@ table tr:hover {
                     <td><?= $row['Stok'] ?></td>
                     <td>
                         <a class="btn" href="produk_edit.php?id=<?= $row['ProdukID'] ?>"><span>Edit</span></a>
-                        <a class="btn btn-danger" 
-                        href="produk.php?hapus=<?= $row['ProdukID'] ?>" 
-                        onclick="return confirm('Yakin hapus produk ini?')">
-                        <span>Hapus</span>
-                        </a>
+<a class="btn btn-danger" href="#" onclick="openPopup(<?= $row['ProdukID'] ?>, '<?= addslashes($row['NamaProduk']) ?>')">
+    <span>Hapus</span>
+</a>
+
                     </td>
                 </tr>
                 <?php endwhile; ?>
             </table>
         </div>
     </div>
+
+    <!-- Popup Konfirmasi -->
+<div id="popup" class="popup-overlay">
+  <div class="popup-card">
+    <h3>Konfirmasi Hapus</h3>
+    <p>Apakah Anda yakin ingin menghapus <strong id="popup-nama"></strong>?</p>
+    <div class="popup-buttons">
+      <button class="btn btn-danger" id="btnHapus"><span>Ya, Hapus</span></button>
+      <button class="btn" onclick="closePopup()"><span>Batal</span></button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let hapusId = null;
+
+  function openPopup(id, nama) {
+      hapusId = id;
+      document.getElementById("popup-nama").textContent = nama;
+      document.getElementById("popup").classList.add("active");
+  }
+
+  function closePopup() {
+      document.getElementById("popup").classList.remove("active");
+  }
+
+  document.getElementById("btnHapus").addEventListener("click", function() {
+      if (hapusId) {
+          window.location.href = "produk.php?hapus=" + hapusId;
+      }
+  });
+
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const toast = document.getElementById("successToast");
+    if (toast) {
+        setTimeout(() => {
+            toast.remove();
+        }, 3000);
+    }
+});
+</script>
+
+
+<!-- Notifikasi Sukses -->
+<?php if (isset($_GET['success'])): ?>
+<div class="success-toast" id="successToast">
+    Produk berhasil dihapus!
+</div>
+<?php endif; ?>
+
+
 </body>
 </html>
