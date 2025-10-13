@@ -9,8 +9,8 @@ require_once '../config/Database.php';
 $db = Database::getInstance()->getConnection();
 
 // Ambil data pelanggan & produk
-$pelanggan = $db->query("SELECT * FROM pelanggan");
-$produk    = $db->query("SELECT * FROM produk");
+$pelanggan = $db->query("SELECT * FROM pelanggan WHERE Status='Aktif'");
+$produk    = $db->query("SELECT * FROM produk");git
 
 // Simpan transaksi
 if (isset($_POST['simpan'])) {
