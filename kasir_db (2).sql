@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Sep 29, 2025 at 03:30 AM
+-- Generation Time: Oct 13, 2025 at 03:20 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -40,7 +40,13 @@ CREATE TABLE `detailpenjualan` (
 --
 
 INSERT INTO `detailpenjualan` (`DetailID`, `PenjualanID`, `ProdukID`, `JumlahProduk`, `Subtotal`) VALUES
-(3, 21, 13, 10, 40000.00);
+(3, 21, 13, 10, 40000.00),
+(4, 22, 13, 1, 4000.00),
+(5, 22, 14, 1, 5000.00),
+(6, 22, 15, 1, 100000.00),
+(7, 23, 14, 1, 5000.00),
+(8, 24, 13, 3, 12000.00),
+(9, 25, 14, 5, 25000.00);
 
 -- --------------------------------------------------------
 
@@ -64,7 +70,25 @@ CREATE TABLE `log_produk` (
 INSERT INTO `log_produk` (`LogID`, `ProdukID`, `NamaProduk`, `Aksi`, `Waktu`, `User`) VALUES
 (29, 12, 'Aqua Botol 600ml', 'Hapus', '2025-09-18 11:11:28', 'admin'),
 (30, 13, 'Aqua Botol 600ml', 'Tambah', '2025-09-18 11:11:35', 'admin'),
-(31, 14, 'BubbleGum', 'Tambah', '2025-09-18 11:47:40', 'petugas');
+(31, 14, 'BubbleGum', 'Tambah', '2025-09-18 11:47:40', 'petugas'),
+(32, 15, 'susu', 'Tambah', '2025-09-29 05:54:59', 'admin'),
+(33, 13, 'Aqua Botol', '', '2025-10-08 06:18:48', 'admin'),
+(34, 13, 'Aqua Botol', 'Hapus', '2025-10-08 06:26:47', 'admin'),
+(35, 14, 'BubbleGum', 'Hapus', '2025-10-08 06:26:53', 'admin'),
+(36, 15, 'susu', 'Hapus', '2025-10-08 06:29:06', 'admin'),
+(37, 16, 'Aqua Botol 600ml', 'Tambah', '2025-10-08 06:29:19', 'admin'),
+(38, 16, 'Aqua Botol 600ml', 'Hapus', '2025-10-08 06:37:38', 'admin'),
+(39, 17, 'BubbleGum', 'Tambah', '2025-10-08 06:40:15', 'admin'),
+(40, 17, 'BubbleGum', 'Hapus', '2025-10-08 06:40:35', 'admin'),
+(41, 18, 'Aqua Botol 600ml', 'Tambah', '2025-10-09 09:58:51', 'admin'),
+(42, 18, 'Aqua Botol 600ml', 'Hapus', '2025-10-09 09:58:56', 'admin'),
+(43, 19, 'Aqua Botol 600ml', 'Tambah', '2025-10-09 09:59:02', 'admin'),
+(44, 5, '', 'Hapus', '2025-10-09 10:09:25', 'admin'),
+(45, 19, 'Aqua Botol 600ml', 'Hapus', '2025-10-09 10:35:05', 'petugas'),
+(46, 5, '', 'Hapus', '2025-10-09 10:38:42', 'petugas'),
+(47, 5, '', 'Hapus', '2025-10-09 10:38:54', 'petugas'),
+(48, 5, '', 'Hapus', '2025-10-09 10:39:19', 'admin'),
+(49, 5, '', 'Hapus', '2025-10-09 10:50:06', 'admin');
 
 -- --------------------------------------------------------
 
@@ -76,16 +100,18 @@ CREATE TABLE `pelanggan` (
   `PelangganID` int(11) NOT NULL,
   `NamaPelanggan` varchar(255) NOT NULL,
   `Alamat` text DEFAULT NULL,
-  `NomorTelepon` varchar(15) DEFAULT NULL
+  `NomorTelepon` varchar(15) DEFAULT NULL,
+  `Status` enum('Aktif','Nonaktif') DEFAULT 'Aktif'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `pelanggan`
 --
 
-INSERT INTO `pelanggan` (`PelangganID`, `NamaPelanggan`, `Alamat`, `NomorTelepon`) VALUES
-(4, 'Fauzan', 'Depok', '0895383114323'),
-(5, 'Budi', 'Jl. Merdeka No. 2', '1208871533');
+INSERT INTO `pelanggan` (`PelangganID`, `NamaPelanggan`, `Alamat`, `NomorTelepon`, `Status`) VALUES
+(4, 'Fauzan', 'Depok', '0895383114323', 'Nonaktif'),
+(5, 'Budi', 'Jl. Merdeka No. 2', '1208871533', 'Nonaktif'),
+(6, 'ayu', 'cilodong', '081286190922', 'Aktif');
 
 -- --------------------------------------------------------
 
@@ -97,15 +123,20 @@ CREATE TABLE `penjualan` (
   `PenjualanID` int(11) NOT NULL,
   `TanggalPenjualan` date NOT NULL,
   `TotalHarga` decimal(10,2) NOT NULL DEFAULT 0.00,
-  `PelangganID` int(11) DEFAULT NULL
+  `PelangganID` int(11) DEFAULT NULL,
+  `UserID` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `penjualan`
 --
 
-INSERT INTO `penjualan` (`PenjualanID`, `TanggalPenjualan`, `TotalHarga`, `PelangganID`) VALUES
-(21, '2025-09-18', 40000.00, 4);
+INSERT INTO `penjualan` (`PenjualanID`, `TanggalPenjualan`, `TotalHarga`, `PelangganID`, `UserID`) VALUES
+(21, '2025-09-18', 40000.00, 4, NULL),
+(22, '2025-09-29', 109000.00, 6, NULL),
+(23, '2025-09-29', 5000.00, 4, NULL),
+(24, '2025-10-01', 12000.00, 5, NULL),
+(25, '2025-10-01', 25000.00, 4, NULL);
 
 -- --------------------------------------------------------
 
@@ -126,8 +157,13 @@ CREATE TABLE `produk` (
 --
 
 INSERT INTO `produk` (`ProdukID`, `NamaProduk`, `Harga`, `Stok`, `Status`) VALUES
-(13, 'Aqua Botol 600ml', 4000.00, 9, 'Aktif'),
-(14, 'BubbleGum', 5000.00, 20, 'Aktif');
+(13, 'Aqua Botol', 4000.00, 5, 'Nonaktif'),
+(14, 'BubbleGum', 5000.00, 13, 'Nonaktif'),
+(15, 'susu', 100000.00, 9, 'Nonaktif'),
+(16, 'Aqua Botol 600ml', 2500.00, 19, 'Nonaktif'),
+(17, 'BubbleGum', 5000.00, 10, 'Nonaktif'),
+(18, 'Aqua Botol 600ml', 5000.00, 12, 'Nonaktif'),
+(19, 'Aqua Botol 600ml', 5000.00, 12, 'Nonaktif');
 
 -- --------------------------------------------------------
 
@@ -202,31 +238,31 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `detailpenjualan`
 --
 ALTER TABLE `detailpenjualan`
-  MODIFY `DetailID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `DetailID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `log_produk`
 --
 ALTER TABLE `log_produk`
-  MODIFY `LogID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=32;
+  MODIFY `LogID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=50;
 
 --
 -- AUTO_INCREMENT for table `pelanggan`
 --
 ALTER TABLE `pelanggan`
-  MODIFY `PelangganID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `PelangganID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `penjualan`
 --
 ALTER TABLE `penjualan`
-  MODIFY `PenjualanID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
+  MODIFY `PenjualanID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
 
 --
 -- AUTO_INCREMENT for table `produk`
 --
 ALTER TABLE `produk`
-  MODIFY `ProdukID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+  MODIFY `ProdukID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
 
 --
 -- AUTO_INCREMENT for table `users`
