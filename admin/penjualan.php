@@ -8,9 +8,10 @@ if (!isset($_SESSION['user'])) {
 require_once '../config/Database.php';
 $db = Database::getInstance()->getConnection();
 
-// Ambil data pelanggan & produk
-$pelanggan = $db->query("SELECT * FROM pelanggan");
+// Ambil data pelanggan (hanya yang aktif) & produk
+$pelanggan = $db->query("SELECT * FROM pelanggan WHERE Status='Aktif'");
 $produk    = $db->query("SELECT * FROM produk");
+
 
 // Simpan transaksi
 if (isset($_POST['simpan'])) {
@@ -20,6 +21,7 @@ if (isset($_POST['simpan'])) {
 
     $stmt = $db->prepare("INSERT INTO penjualan (TanggalPenjualan, TotalHarga, PelangganID) VALUES (?, 0, ?)");
     $stmt->bind_param("si", $tanggal, $pelangganID);
+    $stmt = $db->prepare("UPDATE pelanggan SET Status = 'Nonaktif' WHERE PelangganID = ?");
     $stmt->execute();
     $penjualanID = $stmt->insert_id;
 
